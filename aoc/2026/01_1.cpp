@@ -55,8 +55,8 @@ size_t multiply_most_frequent_ids(std::istream& is, size_t top_n)
                       sorted_cache.begin() + top_n,
                       sorted_cache.end(),
                       [](const std::pair<size_t, size_t>& lhs, const std::pair<size_t, size_t>& rhs) {
-                          // sort descending order by count
-                          return !(lhs.second < rhs.second);
+                          // sort ascending (part 2) order by count
+                          return lhs.second < rhs.second;
                       });
     size_t result = 1;
     for (auto it = sorted_cache.begin(); it != sorted_cache.begin() + top_n; ++it)
