@@ -15,4 +15,5 @@ add_executable ( aoc_2025_10_1 10_1.cpp )
 target_link_libraries(aoc_2025_10_1 PRIVATE Boost::algorithm)
 add_executable ( aoc_2025_11_1 11_1.cpp )
 target_link_libraries(aoc_2025_11_1 PRIVATE Boost::algorithm)
+add_executable ( aoc_2025_12_1 12_1.cpp )
 
