@@ -11,13 +11,13 @@ int main()
                      * everty thing to me         */
     keypad(stdscr, TRUE);        /* I need that nifty F1     */
 
-//    int height = 3;
-//    int width = 10;
-//    int starty = (LINES - height) / 2;    /* Calculating for a center placement */
-//    int startx = (COLS - width) / 2;    /* of the window        */
+    int height = 3;
+    int width = 10;
+    int starty = (LINES - height) / 2;    /* Calculating for a center placement */
+    int startx = (COLS - width) / 2;    /* of the window        */
     printw("Press F1 to exit");
     refresh();
-//    WINDOW *my_win = create_newwin(height, width, starty, startx);
+    WINDOW *my_win = create_newwin(height, width, starty, startx);
 
 //    while((ch = getch()) != KEY_F(1))
 //    {    switch(ch)

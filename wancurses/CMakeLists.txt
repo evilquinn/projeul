@@ -16,3 +16,5 @@ target_link_libraries( example ncurses )
 
 add_executable( cfire cfire.cpp )
 target_link_libraries( cfire ncurses )
+
+add_subdirectory(examples)

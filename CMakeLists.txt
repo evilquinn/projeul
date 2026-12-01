@@ -60,6 +60,8 @@ add_subdirectory(ansi)
 add_subdirectory(aoc)
 add_subdirectory(boost_version_poc)
 add_subdirectory(chunker)
+add_subdirectory(cpp_helloworld)
+add_subdirectory(fltk_poc)
 add_subdirectory(fmt_poc)
 add_subdirectory(number_lists)
 add_subdirectory(poker)
@@ -99,3 +101,5 @@ if ( ${BUILD_TESTS} )
     add_subdirectory(profile)
 
 endif()
+
+
