@@ -10,10 +10,10 @@
 std::string test_string = "roygbvroygbv";
 std::vector<char> test_data{ test_string.begin(), test_string.end() };
 
-std::vector<std::pair<std::string, size_t>> test_programs = { { "obbvb", 16 },
-                                                              { "roygbv", 11 },
-                                                              { "vbgyor", 30 },
-                                                              { "vvvvvv", 35 } };
+std::vector<std::pair<std::string, size_t>> test_programs = { { "rybryb", 32 },
+                                                              { "vrvbvg", 33 },
+                                                              { "groovyyoyo", 55 },
+                                                              { "roygbvroygbvroygbv", 103 } };
 
 size_t apply_program(const std::vector<char>& waypoints, const std::string& program)
 {
@@ -33,6 +33,27 @@ size_t apply_program(const std::vector<char>& waypoints, const std::string& prog
     return result;
 }
 
+std::string rearrange_program(const std::vector<char>& waypoints, const std::string& program)
+{
+    auto pos                 = waypoints.begin() + 6;
+    auto result              = program;
+    auto result_rotate_begin = result.begin();
+    while (result_rotate_begin != result.end())
+    {
+        // 1. find the next best candidate in program
+        auto cand = std::find(result_rotate_begin, result.end(), *pos);
+        while (cand == result.end())
+        {
+            std::advance(pos, -1);  // this isn't always correct, sometimes we should search for a better candidate.
+            cand = std::find(result_rotate_begin, result.end(), *pos);
+        }
+
+        // 2. partition result[x]->result[end] on value == next best candidate
+        result_rotate_begin = std::partition(result_rotate_begin, result.end(), [cand](char c) { return *cand == c; });
+    }
+    return result;
+}
+
 int main()
 {
     std::string input_path(PROJEUL_AOC_PATH "/02_input.txt");
@@ -44,14 +65,16 @@ int main()
 
     for (auto&& program : test_programs)
     {
-        auto result = apply_program(test_data, program.first);
+        auto rearranged = rearrange_program(test_data, program.first);
+        auto result     = apply_program(test_data, rearranged);
         std::cout << "program: " << program.first << ", expected: " << program.second << ", result: " << result
                   << std::endl;
     }
 
     std::string line;
     std::getline(input, line);
-    auto result = apply_program(test_data, line);
+    auto rearranged = rearrange_program(test_data, line);
+    auto result     = apply_program(test_data, rearranged);
     std::cout << "result: " << result << std::endl;
 
     return 0;
