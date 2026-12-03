@@ -73,60 +73,95 @@ std::vector<std::pair<std::string, size_t>> test_data = { { "#...#\n"
 
 };
 
-using coord_t = coord_util::basic_coord<size_t>;
+std::vector<std::pair<std::string, size_t>> test_data2 = { { "#...#\n"
+                                                             ".....\n"
+                                                             ".....\n"
+                                                             ".....\n"
+                                                             "#...#\n",
+                                                             1 },
+                                                           { ".#...\n"
+                                                             "....#\n"
+                                                             ".....\n"
+                                                             "#....\n"
+                                                             "...#.\n",
+                                                             1 },
+                                                           { "..#..\n"
+                                                             ".....\n"
+                                                             "#...#\n"
+                                                             ".....\n"
+                                                             "..#..\n",
+                                                             1 },
+                                                           { "....#..\n"
+                                                             ".......\n"
+                                                             "#......\n"
+                                                             ".......\n"
+                                                             "......#\n"
+                                                             ".......\n"
+                                                             "..#....\n",
+                                                             1 },
+                                                           { "#..#..#\n"
+                                                             ".......\n"
+                                                             ".......\n"
+                                                             "#..#..#\n"
+                                                             ".......\n"
+                                                             ".......\n"
+                                                             "#..#..#\n",
+                                                             6 },
+                                                           { "..#....\n"
+                                                             "....#..\n"
+                                                             ".#....#\n"
+                                                             "...#...\n"
+                                                             "#....#.\n"
+                                                             "..#....\n"
+                                                             "....#..\n",
+                                                             6 },
+                                                           { "#.###\n"
+                                                             ".##.#\n"
+                                                             "##.##\n"
+                                                             ".#.#.\n"
+                                                             ".##.#\n",
+                                                             5 },
+                                                           { ".##..\n"
+                                                             ".##.#\n"
+                                                             ".....\n"
+                                                             "#.##.\n"
+                                                             "..##.\n",
+                                                             2 },
+                                                           { "#######\n"
+                                                             "#######\n"
+                                                             "#######\n"
+                                                             "#######\n"
+                                                             "#######\n"
+                                                             "#######\n"
+                                                             "#######\n",
+                                                             196 }
+
+};
+
+using coord_t = coord_util::basic_coord<int>;
 using map_t   = std::map<coord_t, char>;
+
+coord_t& rotate(coord_t& c)
+{
+    auto temp_x = c.x;
+    c.x         = c.y;
+    c.y         = temp_x * -1;
+    return c;
+}
 
 map_t read_map(std::istream& is)
 {
     map_t result;
     std::string line;
-    size_t y = 0;
+    int y = 0;
     while (std::getline(is, line))
     {
-        for (size_t x = 0; x < line.size(); ++x)
+        for (int x = 0; x < static_cast<int>(line.size()); ++x)
         {
             result[{ x, y }] = line[x];
         }
         ++y;
     }
-    return result;
-}
-size_t count_rectangles(const map_t& tree_map)
-{
-    auto result      = 0;
-    auto upper_bound = std::prev(tree_map.end())->first + coord_t{ 1, 1 };
-    for (auto&& tile : tree_map)
-    {
-        auto origin = tile.first;
-        if (tile.second != '#')
-        {
-            continue;
-        }
-        // look for a horizontal edge:
-        for (auto x = origin.x + 1; x < upper_bound.x; ++x)
-        {
-            if (tree_map.at(coord_t{ x, origin.y }) != '#')
-            {
-                continue;
-            }
-            // got an edge between {origin.x, origin.y}...{x, origin.y}
-            // look for a vertical edge:
-            for (auto y = origin.y + 1; y < upper_bound.y; ++y)
-            {
-                if (tree_map.at(coord_t{ origin.x, y }) != '#')
-                {
-                    continue;
-                }
-                // got an edge between {origin.x, origin.y}...{origin.x, y}
-                // if { x, y } is also a tree, we have a box
-                if (tree_map.at(coord_t{ x, y }) == '#')
-                {
-                    ++result;
-                }
-            }
-        }
-    }
-
     return result;
 }
 
@@ -141,24 +176,28 @@ size_t count_squares(const map_t& tree_map)
         {
             continue;
         }
-        // look for a horizontal edge:
-        for (auto x_cand = origin.x + 1; x_cand < upper_bound.x; ++x_cand)
+        // look for an edge:
+        auto begin_search = origin + coord_t{ 1, 0 };
+        auto incrementer  = make_incrementer(upper_bound, begin_search);
+        for (auto x_cand = begin_search; within_limit(x_cand, upper_bound); incrementer(x_cand))
         {
-            if (tree_map.at(coord_t{ x_cand, origin.y }) != '#')
+            if (tree_map.at(x_cand) != '#')
             {
                 continue;
             }
-            // got an edge between {origin.x, origin.y}...{x_cand, origin.y}
-            // look for a vertical edge:
-            auto side_dist = x_cand - origin.x;
-            auto y_cand    = origin.y + side_dist;
-            if (y_cand >= upper_bound.y || tree_map.at(coord_t{ origin.x, y_cand }) != '#')
+            // we got an edge, now apply the edge_vector another two times to check for trees
+            auto edge_vector = x_cand - origin;
+            bool is_box      = true;
+            for (auto cand = x_cand + rotate(edge_vector); cand != origin; cand += rotate(edge_vector))
             {
-                continue;
+                if (!within_limit(cand, upper_bound) || !within_limit(coord_t{ -1, -1 }, cand) ||
+                    tree_map.at(cand) != '#')
+                {
+                    is_box = false;
+                    break;
+                }
             }
-            // got an edge between {origin.x, origin.y}...{origin.x, y_cand}
-            // if { x_cand, y_cand } is also a tree, we have a box
-            if (tree_map.at(coord_t{ x_cand, y_cand }) == '#')
+            if (is_box)
             {
                 ++result;
             }
@@ -177,7 +216,7 @@ int main()
         throw std::runtime_error(std::string("Error reading input file: ").append(input_path));
     }
 
-    for (auto&& test_datum : test_data)
+    for (auto&& test_datum : test_data2)
     {
         std::stringstream test_input(test_datum.first);
         auto tree_map = read_map(test_input);
