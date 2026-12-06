@@ -17,6 +17,22 @@ std::string test_string =
     "??b?????\n"
     "???\n";
 
+std::string test_string2 =
+    "rro??\n"
+    "?g\n"
+    "?g???\n"
+    "??r?????\n"
+    "??g?\n"
+    "??\n"
+    "yy?v?o\n"
+    "???v\n"
+    "b?g??\n"
+    "?y??v?or\n"
+    "????r?o\n"
+    "??\n"
+    "?????\n"
+    "?r??v?r\n";
+
 bool test_pattern(const std::string& barcode, std::string pattern)
 {
     size_t barcode_pos = 0;
@@ -66,6 +82,17 @@ size_t instruction_sum(std::istream& input)
     return result;
 }
 
+std::string concat_input(std::istream& input)
+{
+    std::string catd;
+    std::string line;
+    while (std::getline(input, line))
+    {
+        catd += line;
+    }
+    return catd;
+}
+
 int main()
 {
     std::string input_path(PROJEUL_AOC_PATH "/04_input.txt");
@@ -79,8 +106,15 @@ int main()
     auto test_result = instruction_sum(test_input);
     std::cout << "test_result: " << test_result << std::endl;
 
-    auto result = instruction_sum(input);
-    std::cout << "result: " << result << std::endl;
+    // auto result = instruction_sum(input);
+    // std::cout << "result: " << result << std::endl;
+
+    std::stringstream test_input2(test_string2);
+    auto test_result2 = num_instructions(concat_input(test_input2));
+    std::cout << "test_result2: " << test_result2 << std::endl;
+
+    auto result2 = num_instructions(concat_input(input));
+    std::cout << "result2: " << result2 << std::endl;
 
     return 0;
 }
