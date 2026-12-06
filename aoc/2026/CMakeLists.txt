@@ -5,4 +5,6 @@ add_executable ( aoc_2026_01_1 01_1.cpp )
 add_executable ( aoc_2026_02_1 02_1.cpp )
 add_executable ( aoc_2026_03_1 03_1.cpp )
 add_executable ( aoc_2026_04_1 04_1.cpp )
+add_executable ( aoc_2026_05_1 05_1.cpp )
+target_link_libraries(aoc_2026_05_1 PRIVATE Boost::lexical_cast)
 
