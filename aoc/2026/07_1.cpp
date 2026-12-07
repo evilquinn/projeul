@@ -94,11 +94,62 @@ struct is_betweener
     std::string rhs;
 };
 
+struct is_left_of
+{
+    is_left_of(const std::string& subject, const std::string& rhs, const std::string& rrhs)
+        : subject(subject), rhs(rhs), rrhs(rrhs)
+    {
+    }
+    bool operator()(map_t& map)
+    {
+        if (map.second.count(rhs) == 0 || map.second.count(rrhs) == 0)
+        {
+            return false;
+        }
+        // subject <--dist--> rhs <--dist--> rrhs
+        auto rhs_pos           = map.second[rhs];
+        auto rrhs_pos          = map.second[rrhs];
+        auto dist              = rrhs_pos - rhs_pos;
+        auto subject_pos       = rhs_pos - dist;
+        map.first[subject_pos] = subject;
+        map.second[subject]    = subject_pos;
+        return true;
+    }
+    std::string subject;
+    std::string rhs;
+    std::string rrhs;
+};
+struct is_right_of
+{
+    is_right_of(const std::string& subject, const std::string& lhs, const std::string& llhs)
+        : subject(subject), lhs(lhs), llhs(llhs)
+    {
+    }
+    bool operator()(map_t& map)
+    {
+        if (map.second.count(lhs) == 0 || map.second.count(llhs) == 0)
+        {
+            return false;
+        }
+        // llhs <--dist--> lhs <--dist--> subject
+        auto lhs_pos           = map.second[lhs];
+        auto llhs_pos          = map.second[llhs];
+        auto dist              = lhs_pos - llhs_pos;
+        auto subject_pos       = lhs_pos + dist;
+        map.first[subject_pos] = subject;
+        map.second[subject]    = subject_pos;
+        return true;
+    }
+    std::string subject;
+    std::string lhs;
+    std::string llhs;
+};
+
 map_t read_notes(std::istream& is)
 {
     map_t result;
     std::string line;
-    std::map<std::string, std::function<bool(map_t&)>> ops;
+    std::multimap<std::string, std::function<bool(map_t&)>> ops;
     while (std::getline(is, line))
     {
         std::smatch matches;
@@ -106,21 +157,24 @@ map_t read_notes(std::istream& is)
         {
             auto subject = matches[1].str();
             coord_t pos{ boost::lexical_cast<int>(matches[2].str()), boost::lexical_cast<int>(matches[3].str()) };
-            ops[subject] = is_atter{ subject, pos };
+            ops.emplace(std::make_pair(subject, is_atter{ subject, pos }));
         }
         else if (std::regex_match(line, matches, patterns[1]))
         {
             auto subject = matches[1].str();
             coord_t dist{ boost::lexical_cast<int>(matches[2].str()), boost::lexical_cast<int>(matches[3].str()) };
-            auto object  = matches[4].str();
-            ops[subject] = is_fromer{ subject, dist, object };
+            auto object = matches[4].str();
+            ops.emplace(std::make_pair(subject, is_fromer{ subject, dist, object }));
+            ops.emplace(std::make_pair(object, is_fromer{ object, coord_t{ dist.x * -1, dist.y * -1 }, subject }));
         }
         else if (std::regex_match(line, matches, patterns[2]))
         {
             auto subject = matches[1].str();
             auto lhs     = matches[2].str();
             auto rhs     = matches[3].str();
-            ops[subject] = is_betweener{ subject, lhs, rhs };
+            ops.emplace(std::make_pair(subject, is_betweener{ subject, lhs, rhs }));
+            ops.emplace(std::make_pair(lhs, is_left_of{ lhs, subject, rhs }));
+            ops.emplace(std::make_pair(rhs, is_right_of{ rhs, subject, lhs }));
         }
     }
 
@@ -136,23 +190,30 @@ map_t read_notes(std::istream& is)
             }
             continue;
         }
-        if (curr->second(result))
+        auto curr_ops = ops.equal_range(curr->first);
+        bool applied  = false;
+        for (auto curr_op = curr_ops.first; curr_op != curr_ops.second; ++curr_op)
         {
-            if (curr->first == "SHOVEL")
+            if (curr_op->second(result))
             {
-                auto target_pos = result.second["SHOVEL"];
-                throw std::runtime_error(boost::lexical_cast<std::string>(target_pos.x) + "," +
-                                         boost::lexical_cast<std::string>(target_pos.y));
-            }
-            curr = ops.erase(curr);
-            if (curr == ops.end())
-            {
-                curr = ops.begin();
+                applied = true;
+                if (curr->first == "SHOVEL")
+                {
+                    auto target_pos = result.second["SHOVEL"];
+                    throw std::runtime_error(boost::lexical_cast<std::string>(target_pos.x) + "," +
+                                             boost::lexical_cast<std::string>(target_pos.y));
+                }
+                curr = ops.erase(curr_ops.first, curr_ops.second);
+                if (curr == ops.end())
+                {
+                    curr = ops.begin();
+                }
+                break;
             }
         }
-        else
+        if (!applied)
         {
-            ++curr;
+            curr = curr_ops.second;
             if (curr == ops.end())
             {
                 curr = ops.begin();
