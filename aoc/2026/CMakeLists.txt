@@ -8,4 +8,6 @@ add_executable ( aoc_2026_04_1 04_1.cpp )
 add_executable ( aoc_2026_05_1 05_1.cpp )
 target_link_libraries(aoc_2026_05_1 PRIVATE Boost::lexical_cast)
 add_executable ( aoc_2026_06_1 06_1.cpp )
+add_executable ( aoc_2026_07_1 07_1.cpp )
+target_link_libraries(aoc_2026_07_1 PRIVATE Boost::lexical_cast)
 
