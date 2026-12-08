@@ -12,3 +12,5 @@ add_executable ( aoc_2026_07_1 07_1.cpp )
 target_link_libraries(aoc_2026_07_1 PRIVATE Boost::lexical_cast)
 add_executable ( aoc_2026_08_1 08_1.cpp )
 
+#target_compile_options(aoc_2026_08_1 PRIVATE -fsanitize=address)
+#target_link_options(aoc_2026_08_1 PRIVATE -fsanitize=address)
